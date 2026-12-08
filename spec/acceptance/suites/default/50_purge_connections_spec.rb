@@ -88,8 +88,11 @@ describe 'nm class purge_connections' do
         expect(profiles).not_to include('purge-stray')
         on(host, 'for i in $(seq 1 30); do ip link show dummyp2 >/dev/null 2>&1 || exit 0; sleep 1; done; ip addr show dummyp2; exit 1')
 
-        # and the node's own connectivity is untouched
-        expect(on(host, "nmcli -g GENERAL.STATE device show #{primary_dev}").stdout).to include 'connected'
+        # and the node's own connectivity is untouched. The state is matched by
+        # its number (100 is activated), because "30 (disconnected)" also
+        # contains "connected".
+        expect(primary_dev).not_to be_empty
+        expect(on(host, "nmcli -g GENERAL.STATE device show #{primary_dev}").stdout.strip).to match(%r{\A100\b})
       end
     end
   end
